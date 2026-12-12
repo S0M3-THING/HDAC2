@@ -342,6 +342,9 @@ class CancerStageClassifier:
         # Load and preprocess data
         X, y = self.load_and_preprocess_data()
         
+        # SMOTE currently sees the full dataset before the test split, so
+        # synthetic samples can share source neighbors across that split.
+        # The resulting test metrics are not an untouched-data evaluation.
         # Handle class imbalance
         X_resampled, y_resampled = self.handle_class_imbalance(X, y)
         
@@ -363,6 +366,8 @@ class CancerStageClassifier:
         self.plot_roc_curves(y_test, y_pred_prob)
         
         # Cross-validation on original data (without resampling)
+        # This refits the scaler used by predict_single_sample, replacing
+        # the training-split statistics without retraining self.model.
         X_scaled = self.scaler.fit_transform(X)
         cv_scores = self.cross_validate(X_scaled, y)
         
