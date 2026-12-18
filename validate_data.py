@@ -24,6 +24,8 @@ def validate_data(path):
         rows = 0
         for line, row in enumerate(reader, start=2):
             rows += 1
+            # DictReader stores extra fields under a None key and fills
+            # missing fields with None values; check both width mismatches.
             if None in row or any(value is None for value in row.values()):
                 issues.append(f'Row {line}: field count does not match header')
                 continue
@@ -32,6 +34,8 @@ def validate_data(path):
                 continue
             for key in (expression, 'age_at_index'):
                 try:
+                    # float() accepts NaN and infinity, so parsing alone
+                    # does not establish that a numeric input is finite.
                     valid = math.isfinite(float(row[key]))
                 except ValueError:
                     valid = False
